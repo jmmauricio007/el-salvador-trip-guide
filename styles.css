@@ -52,3 +52,9 @@ body{overflow-x:hidden}html{scroll-padding-top:90px}.primary,.white,.outline,.to
 .home-insurance-copy{flex:1;min-width:0}.home-insurance-copy h2{font-size:clamp(18px,2vw,23px);line-height:1.25;margin:0 0 6px}.home-insurance-copy p{font-size:15px;line-height:1.5;margin:0 0 6px}.home-insurance-copy small{display:block;font-size:11px;line-height:1.5;color:#50685f}
 .home-insurance-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;min-height:46px;padding:12px 18px;border-radius:10px;background:#086b5b;color:#fff!important;text-decoration:none;font-weight:700;font-size:14px;text-align:center}.home-insurance-button:hover{background:#075547}.home-insurance-button:focus-visible{outline:3px solid #163f35;outline-offset:4px}
 @media(max-width:680px){.home-insurance-promo{gap:12px;padding:18px;flex-wrap:wrap;margin:0 16px 22px}.home-insurance-icon{flex-basis:40px;height:40px;font-size:23px}.home-insurance-copy{flex-basis:calc(100% - 52px)}.home-insurance-button{width:100%}}
+
+/* Tigo eSIM guide and discovery links */
+.tool-grid .tigo-guide-link{display:flex;font-size:14px;line-height:1.5;margin-top:4px}
+.tigo-local-option h3{font-size:24px;margin:12px 0}.tigo-local-option p{max-width:900px;font-size:16px;line-height:1.7}.tigo-guide-languages{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tigo-guide-languages a{color:var(--blue);font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+.esim-guide-page .destination-language a[aria-current="page"]{background:var(--blue);border-color:var(--blue);color:#fff}.esim-guide-page code{font-size:1em;overflow-wrap:anywhere}.esim-guide-page .seo-article a{overflow-wrap:anywhere}.esim-guide-page .seo-related h2{margin-top:0}
+@media(max-width:600px){.esim-guide-page .cta-row a{width:100%;text-align:center;justify-content:center}}
