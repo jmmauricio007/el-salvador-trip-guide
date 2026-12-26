@@ -22,6 +22,8 @@ loadTravelAssistant();
 document.addEventListener("click",function(event){
 const target=event.target.closest("a,button");if(!target)return;
 if(target.matches(".partner-referral[data-provider]")){track("Rental Partner Referral",{provider:target.dataset.provider,source:source(),destination:target.href});return}
+if(target.matches('a[href^="/travel-medical-insurance-el-salvador"],a[href^="/es/seguro-medico-viaje-el-salvador"],a[href^="/fr/assurance-medicale-voyage-salvador"]')&&!target.hasAttribute("hreflang")){track("Insurance Guide Open",{source:source(),language:footerLanguage(),placement:target.closest(".home-insurance-promo")?"promotion":target.closest("header")?"navigation":"other"});return}
+if(target.matches(".insurance-buy-button[data-provider]")){const ref=document.referrer;let origin="direct";try{if(ref){const u=new URL(ref);origin=u.origin===location.origin?u.pathname:"external"}}catch(e){}track("Insurance Referral",{provider:target.dataset.provider,source:source(),language:footerLanguage(),placement:target.closest(".insurance-comparison")?"comparison":"provider_card",referrer:origin});}
 if(target.matches(".affiliate-link[data-provider],.partner-cta[data-provider]")){track("Affiliate Click",{provider:target.dataset.provider,source:source()});return}
 if(target.matches('a[href^="mailto:info@elsalvadortripguide.com"]')){track("Contact Email Click",{source:source()});return}
 if(target.id==="claimLink"||target.matches('a[href^="/partners"]')){track("Partner CTA",{source:source()});return}
