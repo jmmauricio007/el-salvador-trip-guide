@@ -44,7 +44,7 @@ function renderBus(){
  const box=document.getElementById("busResults");if(!box)return;
  const q=busNormalize(document.getElementById("busSearch").value.trim()),mode=document.getElementById("busMode").value;
  const list=busRoutes.filter(r=>(mode==="all"||r.mode===mode)&&(!q||busNormalize([r.from,r.fromEs,r.to,r.route,r.terminal,r.terminalEs,r.keywords].join(" ")).includes(q)));
- box.innerHTML=list.map(r=>'<article class="bus-route"><div class="bus-route-top"><span class="mode '+r.mode+'">'+busModeLabel(r.mode)+'</span><strong>'+r.route.replace("Shared shuttle",lang==="es"?(r.routeEs||r.route):r.route)+'</strong></div><h3><a class="place-map-link" href="'+busMapUrl(lang==="es"?r.fromEs:r.from)+'" target="_blank" rel="noopener" title="'+(lang==="es"?"Abrir origen en Google Maps":lang==="fr"?"Ouvrir le départ dans Google Maps":"Open origin in Google Maps")+'">'+(lang==="es"?r.fromEs:r.from)+' <em>↗</em></a> <span>'+(r.twoWay?'↔':'→')+'</span> <a class="place-map-link" href="'+busMapUrl(r.to)+'" target="_blank" rel="noopener" title="'+(lang==="es"?"Abrir destino en Google Maps":lang==="fr"?"Ouvrir la destination dans Google Maps":"Open destination in Google Maps")+'">'+r.to+' <em>↗</em></a></h3><div class="route-facts"><span>⏱️ <b>'+busLocalized(r,'time')+'</b></span><span>💵 <b>'+busLocalized(r,'fare')+'</b></span></div>'+boardingLinks(r)+'<p>'+busLocalized(r,'note')+'</p>'+(r.source?'<p><a href="'+r.source+'" target="_blank" rel="noopener">'+(lang==='es'?'Fuente: bus.sv':lang==='fr'?'Source : bus.sv':'Source: bus.sv')+' ↗</a></p>':'')+'</article>').join("")||'<p class="bus-empty">'+(lang==="es"?"No se encontraron rutas.":lang==="fr"?"Aucun itinéraire trouvé.":"No routes found.")+'</p>';
+ box.innerHTML=list.map(r=>'<article class="bus-route"><div class="bus-route-top"><span class="mode '+r.mode+'">'+busModeLabel(r.mode)+'</span><strong>'+r.route.replace("Shared shuttle",lang==="es"?(r.routeEs||r.route):r.route)+'</strong></div><h3><a class="place-map-link" href="'+busMapUrl(lang==="es"?r.fromEs:r.from)+'" target="_blank" rel="noopener" title="'+(lang==="es"?"Abrir origen en Google Maps":lang==="fr"?"Ouvrir le départ dans Google Maps":"Open origin in Google Maps")+'">'+(lang==="es"?r.fromEs:r.from)+' <em>↗</em></a> <span>'+(r.twoWay?'↔':'→')+'</span> <a class="place-map-link" href="'+busMapUrl(r.to)+'" target="_blank" rel="noopener" title="'+(lang==="es"?"Abrir destino en Google Maps":lang==="fr"?"Ouvrir la destination dans Google Maps":"Open destination in Google Maps")+'">'+r.to+' <em>↗</em></a></h3><div class="route-facts"><span>⏱️ <b>'+busLocalized(r,'time')+'</b></span><span>💵 <b>'+busLocalized(r,'fare')+'</b></span></div>'+boardingLinks(r)+'<p>'+busLocalized(r,'note')+'</p>'+(r.source?'<p><a href="'+r.source+'" target="_blank" rel="noopener">'+(lang==='es'?'Fuente: bus.sv':lang==='fr'?'Source : bus.sv':'Source: bus.sv')+' ↗</a></p>':'')+'</article>').join("")||'<p class="bus-empty">'+(lang==="es"?"No hay conexiones destacadas. Consulta el directorio nacional abajo.":lang==="fr"?"Aucune liaison populaire. Consultez le répertoire national ci-dessous.":"No featured connections match. Check the nationwide directory below.")+'</p>';
 }
 
 
@@ -53,3 +53,74 @@ if(busSearch)busSearch.oninput=renderBus;
 if(busMode)busMode.onchange=renderBus;
 renderBus();
 
+
+/* Nationwide route index. The source provides route identifiers and itineraries, not verified live schedules or fares. */
+const directoryLabels={
+ en:{browse:"Browse all bus and microbus routes",heading:"Nationwide bus directory",intro:"Search by route number, town or neighborhood across all 14 departments.",search:"Search route, town or neighborhood",department:"Department",allDepartments:"All departments",vehicle:"Vehicle",allVehicles:"All vehicles",bus:"Bus",micro:"Microbus",round:"Both directions",exclusive:"Exclusive service",source:"View department source",route:"Route",prev:"Previous",next:"Next",none:"No directory routes match your search.",loading:"Loading the national route directory…",error:"The directory could not load. Browse the source directly.",disclaimer:"Reference listings from bus.sv. Confirm the current boarding point, fare, schedule and service locally. Not live transit data.",count:"matching listings",featured:"No featured connections match. Check the nationwide directory below.",shuttle:"The nationwide directory lists public buses and microbuses only. Choose All transport or Public bus above."},
+ es:{browse:"Ver todas las rutas de buses y microbuses",heading:"Directorio nacional de buses",intro:"Busca por número de ruta, municipio o colonia en los 14 departamentos.",search:"Buscar ruta, municipio o colonia",department:"Departamento",allDepartments:"Todos los departamentos",vehicle:"Vehículo",allVehicles:"Todos los vehículos",bus:"Bus",micro:"Microbús",round:"Ida y vuelta",exclusive:"Servicio exclusivo",source:"Ver fuente del departamento",route:"Ruta",prev:"Anterior",next:"Siguiente",none:"No hay rutas que coincidan con tu búsqueda.",loading:"Cargando el directorio nacional…",error:"No se pudo cargar el directorio. Consulta la fuente directamente.",disclaimer:"Datos de referencia de bus.sv. Confirma el punto de abordaje, tarifa, horario y servicio actual antes de viajar. No son datos en tiempo real.",count:"resultados",featured:"No hay conexiones destacadas que coincidan. Consulta el directorio nacional abajo.",shuttle:"El directorio nacional solo incluye buses y microbuses públicos. Selecciona Todo transporte o Bus público arriba."},
+ fr:{browse:"Voir toutes les lignes de bus et minibus",heading:"Répertoire national des bus",intro:"Recherchez par numéro de ligne, ville ou quartier dans les 14 départements.",search:"Rechercher une ligne, une ville ou un quartier",department:"Département",allDepartments:"Tous les départements",vehicle:"Véhicule",allVehicles:"Tous les véhicules",bus:"Autobus",micro:"Minibus",round:"Dans les deux sens",exclusive:"Service exclusif",source:"Voir la source du département",route:"Ligne",prev:"Précédent",next:"Suivant",none:"Aucun itinéraire ne correspond à votre recherche.",loading:"Chargement du répertoire national…",error:"Le répertoire n’a pas pu être chargé. Consultez directement la source.",disclaimer:"Données indicatives de bus.sv. Confirmez sur place le point d’embarquement, le tarif, les horaires et le service. Il ne s’agit pas de données en temps réel.",count:"résultats",featured:"Aucune liaison populaire ne correspond. Consultez le répertoire national ci-dessous.",shuttle:"Le répertoire national ne contient que des bus et minibus publics. Sélectionnez Tous les transports ou Autobus public ci-dessus."}
+};
+const dirT=directoryLabels[lang];
+const dirPageSize=24;
+function dirEscape(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function dirCompact(value){return busNormalize(value).replace(/[^a-z0-9]/g,"");}
+function directoryEntries(data){return data.departments.flatMap(d=>d.rows.map(row=>({dept:d.code,department:d.name,number:row[0],vehicle:row[1],itinerary:row[2],round:row[3],exclusive:row[4]})));}
+function directoryFilter(entries,query,department,vehicle){
+ const q=busNormalize(query.trim()), tokens=q.split(/\s+/).filter(Boolean), routeQuery=/^\d+[a-z0-9\s-]*$/i.test(q)&&tokens.length<=3;
+ return entries.filter(r=>{
+  if(department!=="all"&&r.dept!==department)return false;
+  if(vehicle!=="all"&&r.vehicle!==vehicle)return false;
+  if(!q)return true;
+  const number=dirCompact(r.number);
+  const normalizedNumber=busNormalize(r.number);
+  if(routeQuery){
+   const compact=dirCompact(q);
+   return number===compact||normalizedNumber===q||normalizedNumber.startsWith(q+" ")||normalizedNumber.startsWith(q+"-")||(number.startsWith(compact)&&/^[a-z]/.test(number.slice(compact.length)));
+  }
+  const hay=busNormalize([r.number,r.department,r.itinerary,r.vehicle==="B"?"bus autobus":"microbus minibus"].join(" "));
+  return tokens.every(t=>hay.includes(t));
+ });
+}
+function startNationalDirectory(){
+ const featured=document.getElementById("busResults"), mainSearch=document.getElementById("busSearch"), mainMode=document.getElementById("busMode");
+ if(!featured||!mainSearch||!mainMode)return;
+ const section=document.createElement("section");
+ section.id="national-bus-directory";
+ section.setAttribute("aria-labelledby","national-bus-heading");
+ section.style.cssText="margin:30px 0;padding:22px;border:1px solid var(--line);border-radius:18px;background:white;scroll-margin-top:100px;";
+ section.innerHTML='<style>#national-bus-directory .national-controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:16px 0}#national-bus-directory .national-controls label{display:grid;gap:5px;font-weight:650;font-size:13px;min-width:0}#national-bus-directory .national-controls input,#national-bus-directory .national-controls select{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:white;padding:11px;font:inherit;color:var(--ink)}#national-bus-directory .national-row{display:grid;grid-template-columns:115px minmax(0,1fr);gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}#national-bus-directory .national-row strong{color:var(--blue);font-size:17px}#national-bus-directory .national-meta{font-size:12px;color:var(--muted);margin:4px 0}#national-bus-directory .national-row a{font-size:12px;color:var(--blue);font-weight:650}#national-bus-directory .national-pager{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:15px}#national-bus-directory .national-pager button{border:1px solid var(--line);background:white;color:var(--blue);border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}#national-bus-directory .national-pager button:disabled{opacity:.45;cursor:default}@media(max-width:650px){#national-bus-directory{padding:15px!important}#national-bus-directory .national-controls{grid-template-columns:1fr}#national-bus-directory .national-row{grid-template-columns:88px minmax(0,1fr);gap:9px}}</style>'+
+ '<h2 id="national-bus-heading">'+dirT.heading+'</h2><p>'+dirT.intro+'</p>'+
+ '<div class="national-controls"><label>'+dirT.search+'<input type="search" id="nationalBusSearch" placeholder="'+dirT.search+'"></label><label>'+dirT.department+'<select id="nationalBusDepartment"><option value="all">'+dirT.allDepartments+'</option></select></label><label>'+dirT.vehicle+'<select id="nationalBusVehicle"><option value="all">'+dirT.allVehicles+'</option><option value="B">'+dirT.bus+'</option><option value="M">'+dirT.micro+'</option></select></label></div>'+
+ '<p id="nationalBusStatus" class="national-meta" role="status" aria-live="polite">'+dirT.loading+'</p><div id="nationalBusResults"></div><div class="national-pager"><button type="button" id="nationalBusPrev" disabled>'+dirT.prev+'</button><span id="nationalBusPage"></span><button type="button" id="nationalBusNext" disabled>'+dirT.next+'</button></div>'+
+ '<p class="bus-disclaimer" style="margin-top:18px">'+dirT.disclaimer+' <a href="https://bus.sv/el-salvador-departamento.html" target="_blank" rel="noopener">bus.sv ↗</a></p>';
+ featured.after(section);
+ featured.insertAdjacentHTML("beforebegin",'<p style="margin:0 0 14px"><a href="#national-bus-directory" class="outline">'+dirT.browse+' ↓</a></p>');
+ const search=document.getElementById("nationalBusSearch"),dept=document.getElementById("nationalBusDepartment"),vehicle=document.getElementById("nationalBusVehicle"),status=document.getElementById("nationalBusStatus"),results=document.getElementById("nationalBusResults"),prev=document.getElementById("nationalBusPrev"),next=document.getElementById("nationalBusNext"),pageLabel=document.getElementById("nationalBusPage");
+ let entries=[],page=0,ready=false,failed=false;
+ function renderDirectory(){
+  if(!ready){if(failed)status.textContent=dirT.error;return;}
+  if(mainMode.value==="shuttle"){status.textContent=dirT.shuttle;results.innerHTML="";pageLabel.textContent="";prev.disabled=next.disabled=true;return;}
+  const matches=directoryFilter(entries,search.value,dept.value,vehicle.value),pages=Math.max(1,Math.ceil(matches.length/dirPageSize));
+  page=Math.min(Math.max(0,page),pages-1);
+  status.textContent=matches.length.toLocaleString(lang)+" / "+entries.length.toLocaleString(lang)+" "+dirT.count;
+  results.innerHTML=matches.slice(page*dirPageSize,(page+1)*dirPageSize).map(r=>{
+   const href=r.number==="303-A"&&r.dept==="us"?"https://bus.sv/ruta/AB303A0US":"https://bus.sv/rutas/departamento/"+encodeURIComponent(r.dept);
+   return '<article class="national-row"><div><strong>'+dirT.route+' '+dirEscape(r.number)+'</strong><div class="national-meta">'+(r.vehicle==="B"?dirT.bus:dirT.micro)+'</div></div><div><b>'+dirEscape(r.itinerary)+'</b><div class="national-meta">'+dirEscape(r.department)+(r.round?' · '+dirT.round:'')+(r.exclusive?' · '+dirT.exclusive:'')+'</div><a href="'+href+'" target="_blank" rel="noopener">'+dirT.source+' ↗</a></div></article>';
+  }).join("")||'<p>'+dirT.none+'</p>';
+  pageLabel.textContent=(page+1)+" / "+pages;prev.disabled=page===0;next.disabled=page>=pages-1;
+ }
+ mainSearch.addEventListener("input",()=>{search.value=mainSearch.value;page=0;renderDirectory();});
+ search.addEventListener("input",()=>{mainSearch.value=search.value;renderBus();page=0;renderDirectory();});
+ mainMode.addEventListener("change",()=>{page=0;renderDirectory();});
+ dept.addEventListener("change",()=>{page=0;renderDirectory();});
+ vehicle.addEventListener("change",()=>{page=0;renderDirectory();});
+ prev.addEventListener("click",()=>{page--;renderDirectory();status.scrollIntoView({block:"nearest"});});
+ next.addEventListener("click",()=>{page++;renderDirectory();status.scrollIntoView({block:"nearest"});});
+ search.value=mainSearch.value;
+ fetch("/bus-directory.json").then(response=>{if(!response.ok)throw new Error("directory unavailable");return response.json();}).then(data=>{
+  entries=directoryEntries(data);
+  data.departments.forEach(d=>{const option=document.createElement("option");option.value=d.code;option.textContent=d.name+" ("+d.rows.length+")";dept.append(option);});
+  ready=true;renderDirectory();
+ }).catch(()=>{failed=true;renderDirectory();});
+}
+startNationalDirectory();
